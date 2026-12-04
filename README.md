@@ -18,6 +18,7 @@ Without a battery (French): greyed out, or `show_missing_battery: false`
 - **Visual editor**: every entity can be replaced from the card editor; the detected one is shown under each field.
 - Works **with or without a battery**: without one, the battery is shown greyed out, or removed with the grid at the bottom centre (`show_missing_battery: false`).
 - **Home consumption** comes from the Fronius "load" sensor, or is computed (solar + grid + battery) when none is available.
+- **Night illustration**: a moon and stars replace the sun once the sun has set and the production is under 5 W (`night_icon: false` to turn it off).
 - Optional lines: energy produced today, Solcast forecast left today, expected solar peak, brightness sensor.
 - English and French, following the Home Assistant language.
 - Click any element to open its history.
@@ -119,6 +120,7 @@ lux_entity: sensor.outdoor_illuminance
 | `auto_detect` | `true` | Fill the missing entities automatically. Set `false` to use only the ones you configured. |
 | `invert_grid` / `invert_battery` | `false` | Invert the sign if your sensor uses the opposite convention. |
 | `show_missing_battery` | `true` | Without a battery, show it greyed out. Set `false` for a 3-element layout with the grid at the bottom centre. |
+| `night_icon` | `true` | At night (sun below the horizon, `sun.sun`, and production under 5 W), show a moon and stars instead of the sun. |
 | `inverter_logo` | `true` | Show the small Fronius logo on the inverter drawing. |
 | `inverter_label` | empty | Short text written on the inverter (e.g. `PRIMO`). |
 | `solar_max` / `home_max` / `grid_max` | 5000 / 10000 / 10000 | Power (W) that fills the whole ring. |
@@ -140,6 +142,7 @@ Une carte de flux d'énergie pour Home Assistant, pensée pour les installations
 - **Éditeur visuel** : chaque entité peut être remplacée ; celle qui a été détectée est indiquée sous chaque champ.
 - Fonctionne **avec ou sans batterie** : sans batterie, elle est affichée en grisé, ou retirée avec le réseau en bas au centre (`show_missing_battery: false`).
 - **Consommation de la maison** : capteur « charge » de Fronius, ou calculée (solaire + réseau + batterie).
+- **Illustration de nuit** : une lune et des étoiles remplacent le soleil une fois le soleil couché et la production sous 5 W (`night_icon: false` pour la désactiver).
 - Lignes facultatives : production du jour, prévision restante Solcast, pic solaire prévu, luminosité.
 - En français ou en anglais, selon la langue de Home Assistant.
 

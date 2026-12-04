@@ -4,7 +4,7 @@
  * Auto-detects the entities of the Fronius (official), Fronius Modbus and Solcast integrations.
  * MIT License. Not affiliated with or endorsed by Fronius International GmbH; "Fronius" and its logo are trademarks of their owner.
  */
-const CARD_VERSION = "1.0.9";
+const CARD_VERSION = "1.0.10";
 
 const I18N = {
   en: {
@@ -46,7 +46,10 @@ const DEFAULTS = {
   inverter_label: "",
   inverter_logo: true,
   show_missing_battery: true, // false: without a battery, 3-element layout with the grid at the bottom centre
+  night_icon: true, // moon and stars instead of the sun when there is no production and the sun has set
 };
+const SUN_ENTITY = "sun.sun";
+const NIGHT_MAX_W = 5; // from 5 W of production on, the sun stays even after sunset
 
 // Entity roles. "sign" is the sign convention of the detected entity (the card works with:
 // grid > 0 = import, battery > 0 = discharge, home > 0 = consumption).
@@ -171,11 +174,20 @@ const BATTERY = (() => {
     <rect x="${x + 2}" y="276" width="2.4" height="2.4" fill="#70787d"/><rect x="${x + w - 4.4}" y="276" width="2.4" height="2.4" fill="#70787d"/>`;
 })();
 
+// Four-pointed star centred on (x, y).
+const star = (x, y, r) => `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r} Z" fill="#fff6d0"/>`;
+// Day: sun and blue panel. Night (class .night on the node): crescent moon, stars, darker panel.
 const PANEL = `
-  <circle cx="86" cy="50" r="7" fill="#f5b800"/>
-  <path d="M86 38.5 V41 M86 59 V61.5 M74.5 50 H77 M95 50 H97.5 M77.9 41.9 L79.6 43.6 M92.4 56.4 L94.1 58.1 M94.1 41.9 L92.4 43.6 M79.6 56.4 L77.9 58.1" stroke="#f5b800" stroke-width="1.4" stroke-linecap="round"/>
-  <path d="M52 54 L84 54 L96 86 L44 86 Z" fill="#1d3f66" stroke="#cfd6da" stroke-width="1.2" stroke-linejoin="round"/>
-  <path d="M61.5 54 L56.5 86 M71.5 54 L70 86 M78 54 L83 86 M49.3 64.7 L87.9 64.7 M46.7 75.3 L92 75.3" stroke="#7fa6cc" stroke-width=".7"/>
+  <g class="day">
+    <circle cx="86" cy="50" r="7" fill="#f5b800"/>
+    <path d="M86 38.5 V41 M86 59 V61.5 M74.5 50 H77 M95 50 H97.5 M77.9 41.9 L79.6 43.6 M92.4 56.4 L94.1 58.1 M94.1 41.9 L92.4 43.6 M79.6 56.4 L77.9 58.1" stroke="#f5b800" stroke-width="1.4" stroke-linecap="round"/>
+  </g>
+  <g class="night">
+    <path d="M92 41.1 A8 8 0 1 0 92 54.9 A9.5 9.5 0 0 1 92 41.1 Z" fill="#f3e3a1"/>
+    ${star(101, 39, 2.6)}${star(74, 38, 1.8)}${star(103, 53, 1.6)}
+  </g>
+  <path class="pv-glass" d="M52 54 L84 54 L96 86 L44 86 Z" stroke="#cfd6da" stroke-width="1.2" stroke-linejoin="round"/>
+  <path class="pv-grid" d="M61.5 54 L56.5 86 M71.5 54 L70 86 M78 54 L83 86 M49.3 64.7 L87.9 64.7 M46.7 75.3 L92 75.3" stroke-width=".7"/>
   <path d="M70 86 V92 M62 92 H78" stroke="#8a9196" stroke-width="2" stroke-linecap="round"/>`;
 const HOME = `<g transform="translate(306 46) scale(2)"><path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z" fill="#5ba7d6"/></g>`;
 const TOWER = `<g transform="translate(46 226) scale(2)"><path d="M8.28,5.45L6.5,4.55L7.76,2H16.23L17.5,4.55L15.72,5.44L15,4H9L8.28,5.45M18.62,8H14.09L13.3,5H10.7L9.91,8H5.38L4.1,10.55L5.89,11.44L6.62,10H17.38L18.1,11.45L19.89,10.56L18.62,8M17.77,22H15.7L15.46,21.1L12,15.9L8.53,21.1L8.3,22H6.23L9.12,11H11.19L10.83,12.35L12,14.1L13.16,12.35L12.81,11H14.88L17.77,22M11.4,15L10.5,13.65L9.32,18.13L11.4,15M14.68,18.12L13.5,13.64L12.6,15L14.68,18.12Z" fill="#9aa3a7"/></g>`;
@@ -204,7 +216,7 @@ class FroniusFlowCard extends HTMLElement {
     this._hass = hass;
     if (first || !this._ent) this._resolve();
     if (!this._built) this._render();
-    const sig = Object.values(this._ent || {}).map((id) => hass.states[id]?.state ?? "").join("|") + lang(hass);
+    const sig = Object.values(this._ent || {}).map((id) => hass.states[id]?.state ?? "").join("|") + lang(hass) + (hass.states[SUN_ENTITY]?.state ?? "");
     if (sig !== this._lastSig) {
       this._lastSig = sig;
       this._update();
@@ -282,6 +294,12 @@ class FroniusFlowCard extends HTMLElement {
         .hub { fill: var(--card-background-color, #1c1c1c); stroke: var(--divider-color, rgba(127,127,127,.4)); stroke-width: 1; }
         .hidden { display: none; }
         .dim { opacity: .3; filter: grayscale(1); }
+        .pv-glass { fill: #1d3f66; transition: fill .6s; }
+        .pv-grid { stroke: #7fa6cc; transition: stroke .6s; }
+        .node .night, .node.is-night .day { display: none; }
+        .node.is-night .night { display: inline; }
+        .node.is-night .pv-glass { fill: #0e1b2c; }
+        .node.is-night .pv-grid { stroke: #3a5574; }
       </style>
       <ha-card>
         <svg viewBox="0 0 400 ${compact ? 404 : 340}" role="img" aria-label="${esc(t(this._hass, "aria"))}">
@@ -362,6 +380,9 @@ class FroniusFlowCard extends HTMLElement {
     const w = (id) => (id ? toW(st[id]) : null);
 
     const solar = Math.max(0, w(e.solar_entity) ?? 0);
+    // Night illustration: production under 5 W and the sun below the horizon.
+    const night = c.night_icon !== false && solar < NIGHT_MAX_W && st[SUN_ENTITY]?.state === "below_horizon";
+    this.shadowRoot.querySelector('[data-node="solar"]').classList.toggle("is-night", night);
     let grid = e.grid_entity ? w(e.grid_entity) ?? 0 : (w(e.grid_import_entity) ?? 0) - (w(e.grid_export_entity) ?? 0);
     if (c.invert_grid) grid = -grid;
     let battery = e.battery_entity ? w(e.battery_entity) ?? 0 : (w(e.battery_discharge_entity) ?? 0) - (w(e.battery_charge_entity) ?? 0);
@@ -434,7 +455,7 @@ const EDITOR_LABELS = {
     today_entity: "Energy produced today", remaining_entity: "Forecast remaining today (Solcast)",
     peak_time_entity: "Expected peak time (Solcast)", peak_power_entity: "Expected peak power (Solcast)",
     lux_entity: "Brightness sensor", auto_detect: "Auto-detect missing entities", invert_grid: "Invert grid sign",
-    invert_battery: "Invert battery sign", show_missing_battery: "Without a battery, show it greyed out (off: grid at the bottom centre)", inverter_logo: "Show the Fronius logo on the inverter", inverter_label: "Text on the inverter (e.g. PRIMO)", solar_max: "Solar ring max (W)",
+    invert_battery: "Invert battery sign", show_missing_battery: "Without a battery, show it greyed out (off: grid at the bottom centre)", inverter_logo: "Show the Fronius logo on the inverter", night_icon: "Moon and stars at night (no production, sun set)", inverter_label: "Text on the inverter (e.g. PRIMO)", solar_max: "Solar ring max (W)",
     home_max: "Home ring max (W)", grid_max: "Grid ring max (W)", min_flow: "Minimum flow shown (W)",
   },
   fr: {
@@ -445,7 +466,7 @@ const EDITOR_LABELS = {
     today_entity: "Énergie produite aujourd'hui", remaining_entity: "Prévision restante aujourd'hui (Solcast)",
     peak_time_entity: "Heure du pic prévu (Solcast)", peak_power_entity: "Puissance du pic prévu (Solcast)",
     lux_entity: "Capteur de luminosité", auto_detect: "Détecter automatiquement les entités manquantes", invert_grid: "Inverser le signe du réseau",
-    invert_battery: "Inverser le signe de la batterie", show_missing_battery: "Sans batterie, l'afficher en grisé (sinon : réseau en bas au centre)", inverter_logo: "Afficher le logo Fronius sur l'onduleur", inverter_label: "Texte sur l'onduleur (ex. PRIMO)", solar_max: "Maximum de l'anneau solaire (W)",
+    invert_battery: "Inverser le signe de la batterie", show_missing_battery: "Sans batterie, l'afficher en grisé (sinon : réseau en bas au centre)", inverter_logo: "Afficher le logo Fronius sur l'onduleur", night_icon: "Lune et étoiles la nuit (pas de production, soleil couché)", inverter_label: "Texte sur l'onduleur (ex. PRIMO)", solar_max: "Maximum de l'anneau solaire (W)",
     home_max: "Maximum de l'anneau maison (W)", grid_max: "Maximum de l'anneau réseau (W)", min_flow: "Flux minimum affiché (W)",
   },
 };
@@ -477,6 +498,7 @@ class FroniusFlowCardEditor extends HTMLElement {
         { name: "invert_grid", selector: { boolean: {} } },
         { name: "invert_battery", selector: { boolean: {} } },
         { name: "show_missing_battery", selector: { boolean: {} } },
+        { name: "night_icon", selector: { boolean: {} } },
         { name: "inverter_logo", selector: { boolean: {} } },
         { name: "inverter_label", selector: { text: {} } },
         { type: "grid", name: "", schema: [
