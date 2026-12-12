@@ -8,20 +8,20 @@ An energy-flow card for Home Assistant, built for Fronius installations: the inv
 
 <table>
   <tr>
-    <td align="center"><b>Evening: the battery discharges</b><br><sub>the last lit segment turns orange and pulses</sub></td>
-    <td align="center"><b>Night: grid import, battery at rest</b><br><sub>moon and stars, nothing pulses</sub></td>
+    <td align="center" width="50%"><b>Evening: the battery discharges</b><br><sub>the last lit segment turns orange and pulses</sub></td>
+    <td align="center" width="50%"><b>Night: grid import, battery at rest</b><br><sub>moon and stars, nothing pulses</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="images/discharging.svg" alt="Evening: the battery discharges" height="300"></td>
-    <td align="center"><img src="images/night.svg" alt="Night: grid import, battery at rest" height="300"></td>
+    <td align="center" width="50%"><img src="images/discharging.svg" alt="Evening: the battery discharges" width="400"></td>
+    <td align="center" width="50%"><img src="images/night.svg" alt="Night: grid import, battery at rest" width="400"></td>
   </tr>
   <tr>
-    <td align="center"><b>Without a battery: greyed out</b><br><sub>default</sub></td>
-    <td align="center"><b>Without a battery: compact layout</b><br><sub><code>show_missing_battery: false</code></sub></td>
+    <td align="center" width="50%"><b>Without a battery: greyed out</b><br><sub>default</sub></td>
+    <td align="center" width="50%"><b>Without a battery: compact layout</b><br><sub><code>show_missing_battery: false</code></sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="images/no-battery.svg" alt="Without a battery, greyed out" height="300"></td>
-    <td align="center"><img src="images/compact.svg" alt="Without a battery, compact layout" height="300"></td>
+    <td align="center" width="50%"><img src="images/no-battery.svg" alt="Without a battery, greyed out" width="400"></td>
+    <td align="center" width="50%"><img src="images/compact.svg" alt="Without a battery, compact layout" width="400"></td>
   </tr>
 </table>
 
