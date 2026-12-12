@@ -20,7 +20,7 @@ An energy-flow card for Home Assistant, built for Fronius installations: the inv
     <td align="center" width="50%"><b>Without a battery: compact layout</b><br><sub><code>show_missing_battery: false</code></sub></td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="images/no-battery.svg" alt="Without a battery, greyed out" width="400"></td>
+    <td align="center" width="50%"><img src="images/no-battery-greyed.svg" alt="Without a battery, greyed out" width="400"></td>
     <td align="center" width="50%"><img src="images/compact.svg" alt="Without a battery, compact layout" width="400"></td>
   </tr>
 </table>
