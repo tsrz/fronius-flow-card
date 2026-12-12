@@ -2,11 +2,30 @@
 
 An energy-flow card for Home Assistant, built for Fronius installations: the inverter sits in the middle and is linked to the solar panels, the home, the grid and the battery. Animated dots show where the power flows, and each ring fills up with the power (or the battery's state of charge).
 
-<img src="images/flow-animated.svg" alt="Fronius Flow Card (animated)" width="520">
+<p align="center">
+  <img src="images/charging.svg" alt="Sunny day: solar power feeds the home, charges the battery and the surplus goes to the grid" width="560">
+</p>
 
-Without a battery (French): greyed out, or `show_missing_battery: false`
+<table>
+  <tr>
+    <td align="center"><b>Evening: the battery discharges</b><br><sub>the last lit segment turns orange and pulses</sub></td>
+    <td align="center"><b>Night: grid import, battery at rest</b><br><sub>moon and stars, nothing pulses</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="images/discharging.svg" alt="Evening: the battery discharges" height="300"></td>
+    <td align="center"><img src="images/night.svg" alt="Night: grid import, battery at rest" height="300"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Without a battery: greyed out</b><br><sub>default</sub></td>
+    <td align="center"><b>Without a battery: compact layout</b><br><sub><code>show_missing_battery: false</code></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="images/no-battery.svg" alt="Without a battery, greyed out" height="300"></td>
+    <td align="center"><img src="images/compact.svg" alt="Without a battery, compact layout" height="300"></td>
+  </tr>
+</table>
 
-<img src="images/screenshot-no-battery-fr.jpg" alt="Without battery, greyed out" width="400"> <img src="images/screenshot-compact-fr.jpg" alt="Without battery, compact layout" width="400">
+<sub>All previews are animated: the dots follow the power flows, and the battery ring shows whether it charges (next segment pulses green) or discharges (last segment pulses orange).</sub>
 
 [![Open your Home Assistant instance and show the Fronius Flow Card in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=tsrz&repository=fronius-flow-card)
 
