@@ -4,7 +4,7 @@
  * Auto-detects the entities of the Fronius (official), Fronius Modbus and Solcast integrations.
  * MIT License. Not affiliated with or endorsed by Fronius International GmbH; "Fronius" and its logo are trademarks of their owner.
  */
-const CARD_VERSION = "1.0.10";
+const CARD_VERSION = "1.0.11";
 
 const I18N = {
   en: {
@@ -284,6 +284,12 @@ class FroniusFlowCard extends HTMLElement {
         .hit { fill: transparent; }
         .seg { fill: none; stroke: var(--c); stroke-width: 9; opacity: .2; transition: opacity .4s; }
         .seg.on { opacity: 1; }
+        /* Battery ring: the next segment pulses green while charging, the last lit one turns orange and pulses while discharging. */
+        .seg.charge { animation: seg-fill 2.4s ease-in-out infinite; }
+        .seg.discharge { stroke: #ff9f43; animation: seg-drain 2.4s ease-in-out infinite; }
+        @keyframes seg-fill { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+        @keyframes seg-drain { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
+        @media (prefers-reduced-motion: reduce) { .seg.charge, .seg.discharge { animation: none; } .seg.charge { opacity: .6; } }
         .node, .today, .extra { cursor: pointer; outline: none; }
         .node:focus-visible .outer { stroke-width: 2; opacity: 1; }
         .val { font-size: 18px; font-weight: 600; fill: var(--primary-text-color); }
@@ -348,10 +354,15 @@ class FroniusFlowCard extends HTMLElement {
     this._update();
   }
 
-  _node(key, fraction, value, label) {
+  // trend (battery only): "charge" pulses the next segment, "discharge" the last lit one.
+  _node(key, fraction, value, label, trend) {
     const g = this.shadowRoot.querySelector(`[data-node="${key}"]`);
     const lit = Math.ceil(Math.max(0, Math.min(1, fraction)) * SEGMENTS);
-    g.querySelectorAll(".seg").forEach((seg, i) => seg.classList.toggle("on", i < lit));
+    g.querySelectorAll(".seg").forEach((seg, i) => {
+      seg.classList.toggle("on", i < lit);
+      seg.classList.toggle("charge", trend === "charge" && i === lit);
+      seg.classList.toggle("discharge", trend === "discharge" && i === lit - 1);
+    });
     g.querySelector(".val").textContent = value;
     g.querySelector(".lab").textContent = label;
   }
@@ -409,7 +420,8 @@ class FroniusFlowCard extends HTMLElement {
       const batActive = Math.abs(battery) >= c.min_flow;
       const socText = usable(soc) ? ` · ${this._fmt(soc.state, 0)} %` : "";
       const state = !batActive ? t(h, "battery") : battery > 0 ? t(h, "discharging") : t(h, "charging");
-      this._node("battery", usable(soc) ? Number(soc.state) / 100 : share(battery, c.grid_max), this._power(battery), `${state}${socText}`);
+      const trend = !batActive || !usable(soc) ? undefined : battery > 0 ? "discharge" : "charge";
+      this._node("battery", usable(soc) ? Number(soc.state) / 100 : share(battery, c.grid_max), this._power(battery), `${state}${socText}`, trend);
     }
 
     // Top: energy produced today and Solcast remaining forecast.

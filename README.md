@@ -19,6 +19,7 @@ Without a battery (French): greyed out, or `show_missing_battery: false`
 - Works **with or without a battery**: without one, the battery is shown greyed out, or removed with the grid at the bottom centre (`show_missing_battery: false`).
 - **Home consumption** comes from the Fronius "load" sensor, or is computed (solar + grid + battery) when none is available.
 - **Night illustration**: a moon and stars replace the sun once the sun has set and the production is under 5 W (`night_icon: false` to turn it off).
+- **Battery direction at a glance**: while the battery charges, the next segment of its ring pulses green; while it discharges, the last lit segment turns orange and pulses. Nothing moves when it is idle.
 - Optional lines: energy produced today, Solcast forecast left today, expected solar peak, brightness sensor.
 - English and French, following the Home Assistant language.
 - Click any element to open its history.
@@ -143,6 +144,7 @@ Une carte de flux d'énergie pour Home Assistant, pensée pour les installations
 - Fonctionne **avec ou sans batterie** : sans batterie, elle est affichée en grisé, ou retirée avec le réseau en bas au centre (`show_missing_battery: false`).
 - **Consommation de la maison** : capteur « charge » de Fronius, ou calculée (solaire + réseau + batterie).
 - **Illustration de nuit** : une lune et des étoiles remplacent le soleil une fois le soleil couché et la production sous 5 W (`night_icon: false` pour la désactiver).
+- **Sens de la batterie d'un coup d'œil** : en charge, le segment suivant de son anneau pulse en vert ; en décharge, le dernier segment allumé devient orange et pulse. Rien ne bouge au repos.
 - Lignes facultatives : production du jour, prévision restante Solcast, pic solaire prévu, luminosité.
 - En français ou en anglais, selon la langue de Home Assistant.
 
