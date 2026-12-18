@@ -58,7 +58,7 @@ An energy-flow card for Home Assistant, built for Fronius installations: the inv
 
 - **Solcast PV Forecast** (custom integration): shows the forecast left today and the expected solar peak.
 - **A "produced today" energy sensor** (kWh or Wh): see the tip below for recent GEN24 inverters.
-- **A brightness sensor** (lux), if you want that line.
+- **A brightness or solar radiation sensor** (`lx` or `W/m²`), if you want that line.
 - A **battery** connected to the inverter: without one, the battery is greyed out or hidden.
 
 No other card (card-mod, etc.) is needed.
@@ -136,7 +136,7 @@ lux_entity: sensor.outdoor_illuminance
 | `today_entity` | detected | Energy produced today (kWh or Wh). |
 | `remaining_entity` | detected | Solcast forecast left today. |
 | `peak_time_entity` / `peak_power_entity` | detected | Solcast expected peak time and power. |
-| `lux_entity` | — | Optional brightness sensor. |
+| `lux_entity` | — | Optional brightness (`lx`) or solar radiation (`W/m²`) sensor (unit and label adapt automatically). |
 | `auto_detect` | `true` | Fill the missing entities automatically. Set `false` to use only the ones you configured. |
 | `invert_grid` / `invert_battery` | `false` | Invert the sign if your sensor uses the opposite convention. |
 | `show_missing_battery` | `true` | Without a battery, show it greyed out. Set `false` for a 3-element layout with the grid at the bottom centre. |
@@ -164,12 +164,12 @@ Une carte de flux d'énergie pour Home Assistant, pensée pour les installations
 - **Consommation de la maison** : capteur « charge » de Fronius, ou calculée (solaire + réseau + batterie).
 - **Illustration de nuit** : une lune et des étoiles remplacent le soleil une fois le soleil couché et la production sous 5 W (`night_icon: false` pour la désactiver).
 - **Sens de la batterie d'un coup d'œil** : en charge, le segment suivant de son anneau pulse en vert ; en décharge, le dernier segment allumé devient orange et pulse. Rien ne bouge au repos.
-- Lignes facultatives : production du jour, prévision restante Solcast, pic solaire prévu, luminosité.
+- Lignes facultatives : production du jour, prévision restante Solcast, pic solaire prévu, luminosité (`lx`) ou ensoleillement (`W/m²`).
 - En français ou en anglais, selon la langue de Home Assistant.
 
 **Prérequis** :
 - *Obligatoire* : **Home Assistant 2024.8** ou plus récent, et des capteurs de puissance pour votre installation, au minimum la puissance solaire. Le plus simple : l'intégration **Fronius** (intégrée à HA, avec *Solar API* activée sur l'onduleur) ou **Fronius Modbus** (Marketplace), dont les entités sont détectées automatiquement. Tout autre capteur de puissance (W ou kW) fonctionne en le choisissant dans l'éditeur.
-- *Facultatif* : **Solcast PV Forecast** (prévision restante et pic solaire prévu), un capteur d'**énergie produite aujourd'hui**, un capteur de **luminosité**, une **batterie**.
+- *Facultatif* : **Solcast PV Forecast** (prévision restante et pic solaire prévu), un capteur d'**énergie produite aujourd'hui**, un capteur de **luminosité** (`lx`) ou d'**ensoleillement** (`W/m²`), une **batterie**.
 - Aucune autre carte n'est nécessaire.
 
 **Réglages Modbus de l'onduleur** (seulement pour l'intégration Fronius Modbus ; inutile avec l'intégration Fronius officielle, qui passe par la Solar API) : ouvrir l'interface web de l'onduleur (son adresse IP dans un navigateur), puis le menu **Communication → Modbus** (capture ci-dessus) :

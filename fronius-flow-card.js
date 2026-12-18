@@ -4,13 +4,13 @@
  * Auto-detects the entities of the Fronius (official), Fronius Modbus and Solcast integrations.
  * MIT License. Not affiliated with or endorsed by Fronius International GmbH; "Fronius" and its logo are trademarks of their owner.
  */
-const CARD_VERSION = "1.0.13";
+const CARD_VERSION = "1.0.14";
 
 const I18N = {
   en: {
     solar: "Solar", home: "Home", grid: "Grid", grid_in: "Grid import", grid_out: "Solar surplus",
     battery: "Battery", no_battery: "No battery", charging: "Charging", discharging: "Discharging",
-    today: "Produced today", left_today: "Forecast left today", remaining: "{v} kWh left", peak: "Expected solar peak", lux: "Brightness",
+    today: "Produced today", left_today: "Forecast left today", remaining: "{v} kWh left", peak: "Expected solar peak", lux: "Brightness", irradiance: "Solar radiation",
     aria: "Energy flow between solar, home, grid and battery",
     name: "Fronius Flow Card", desc: "Inverter in the middle, linked to solar, home, grid and battery.",
     ed_entities: "Entities (leave empty to use the detected ones)", ed_detected: "Detected: {v}", ed_none: "nothing detected",
@@ -22,7 +22,7 @@ const I18N = {
   fr: {
     solar: "Solaire", home: "Maison", grid: "Réseau", grid_in: "Achat réseau", grid_out: "Surplus solaire",
     battery: "Batterie", no_battery: "Pas de batterie", charging: "Charge", discharging: "Décharge",
-    today: "Produit aujourd'hui", left_today: "Reste à produire", remaining: "reste {v} kWh", peak: "Pic solaire prévu", lux: "Luminosité",
+    today: "Produit aujourd'hui", left_today: "Reste à produire", remaining: "reste {v} kWh", peak: "Pic solaire prévu", lux: "Luminosité", irradiance: "Ensoleillement",
     aria: "Flux d'énergie entre le solaire, la maison, le réseau et la batterie",
     name: "Fronius Flow Card", desc: "Onduleur au centre, relié au solaire, à la maison, au réseau et à la batterie.",
     ed_entities: "Entités (laisser vide pour utiliser celles détectées)", ed_detected: "Détecté : {v}", ed_none: "rien de détecté",
@@ -320,7 +320,7 @@ class FroniusFlowCard extends HTMLElement {
           </g>
           <g class="extra" data-role="lux_entity" tabindex="0" role="button" transform="${compact ? "translate(112 50)" : ""}">
             <rect x="132" y="288" width="136" height="42" fill="transparent"/>
-            <text class="lab" x="200" y="302" text-anchor="middle">${esc(t(this._hass, "lux"))}</text>
+            <text class="lab lux-lab" x="200" y="302" text-anchor="middle">${esc(t(this._hass, "lux"))}</text>
             <text class="mid lux" x="200" y="320" text-anchor="middle"></text>
           </g>
           <g class="today" data-role="today_entity" tabindex="0" role="button">
@@ -448,7 +448,10 @@ class FroniusFlowCard extends HTMLElement {
     const luxG = this.shadowRoot.querySelector('[data-role="lux_entity"]');
     const lux = e.lux_entity ? st[e.lux_entity] : null;
     luxG.classList.toggle("hidden", !e.lux_entity);
-    luxG.querySelector(".lux").textContent = usable(lux) ? `${this._fmt(lux.state, 0)} lx` : "–";
+    const luxUnit = lux?.attributes?.unit_of_measurement || "lx";
+    const isIrrad = lux?.attributes?.device_class === "irradiance" || /w\s*\/\s*m/i.test(luxUnit);
+    luxG.querySelector(".lux-lab").textContent = t(h, isIrrad ? "irradiance" : "lux");
+    luxG.querySelector(".lux").textContent = usable(lux) ? `${this._fmt(lux.state, 0)} ${luxUnit}` : "–";
 
     this._flow("solar", solar, "in");
     this._flow("home", home, "out");
@@ -466,7 +469,7 @@ const EDITOR_LABELS = {
     soc_entity: "Battery state of charge (%)", home_entity: "Home consumption (empty = computed)",
     today_entity: "Energy produced today", remaining_entity: "Forecast remaining today (Solcast)",
     peak_time_entity: "Expected peak time (Solcast)", peak_power_entity: "Expected peak power (Solcast)",
-    lux_entity: "Brightness sensor", auto_detect: "Auto-detect missing entities", invert_grid: "Invert grid sign",
+    lux_entity: "Brightness or solar radiation sensor (lx / W/m²)", auto_detect: "Auto-detect missing entities", invert_grid: "Invert grid sign",
     invert_battery: "Invert battery sign", show_missing_battery: "Without a battery, show it greyed out (off: grid at the bottom centre)", inverter_logo: "Show the Fronius logo on the inverter", night_icon: "Moon and stars at night (no production, sun set)", inverter_label: "Text on the inverter (e.g. PRIMO)", solar_max: "Solar ring max (W)",
     home_max: "Home ring max (W)", grid_max: "Grid ring max (W)", min_flow: "Minimum flow shown (W)",
   },
@@ -477,7 +480,7 @@ const EDITOR_LABELS = {
     soc_entity: "Charge de la batterie (%)", home_entity: "Consommation maison (vide = calculée)",
     today_entity: "Énergie produite aujourd'hui", remaining_entity: "Prévision restante aujourd'hui (Solcast)",
     peak_time_entity: "Heure du pic prévu (Solcast)", peak_power_entity: "Puissance du pic prévu (Solcast)",
-    lux_entity: "Capteur de luminosité", auto_detect: "Détecter automatiquement les entités manquantes", invert_grid: "Inverser le signe du réseau",
+    lux_entity: "Capteur de luminosité ou d'ensoleillement (lx / W/m²)", auto_detect: "Détecter automatiquement les entités manquantes", invert_grid: "Inverser le signe du réseau",
     invert_battery: "Inverser le signe de la batterie", show_missing_battery: "Sans batterie, l'afficher en grisé (sinon : réseau en bas au centre)", inverter_logo: "Afficher le logo Fronius sur l'onduleur", night_icon: "Lune et étoiles la nuit (pas de production, soleil couché)", inverter_label: "Texte sur l'onduleur (ex. PRIMO)", solar_max: "Maximum de l'anneau solaire (W)",
     home_max: "Maximum de l'anneau maison (W)", grid_max: "Maximum de l'anneau réseau (W)", min_flow: "Flux minimum affiché (W)",
   },
