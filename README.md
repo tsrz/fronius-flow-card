@@ -39,7 +39,8 @@ An energy-flow card for Home Assistant, built for Fronius installations: the inv
 - **Home consumption** comes from the Fronius "load" sensor, or is computed (solar + grid + battery) when none is available.
 - **Night illustration**: a moon and stars replace the sun once the sun has set and the production is under 5 W (`night_icon: false` to turn it off).
 - **Battery direction at a glance**: while the battery charges, the next segment of its ring pulses green; while it discharges, the last lit segment turns orange and pulses. Nothing moves when it is idle.
-- Optional lines: energy produced today, Solcast forecast left today, expected solar peak, brightness sensor.
+- **Brightness or solar radiation** (`lux_entity`): accepts both illuminance (`lx`) and irradiance (`W/m²`) sensors — the unit is read from the sensor and the label adapts automatically (*Brightness* / *Solar radiation*).
+- Optional lines: energy produced today, Solcast forecast left today, expected solar peak, brightness or solar radiation.
 - English and French, following the Home Assistant language.
 - Click any element to open its history.
 
@@ -119,7 +120,7 @@ today_entity: sensor.pv_energy_today
 remaining_entity: sensor.solcast_pv_forecast_forecast_remaining_today
 peak_time_entity: sensor.solcast_pv_forecast_peak_time_today
 peak_power_entity: sensor.solcast_pv_forecast_peak_forecast_today
-lux_entity: sensor.outdoor_illuminance
+lux_entity: sensor.outdoor_illuminance  # or a solar radiation sensor in W/m²
 ```
 
 ### Options
@@ -164,6 +165,7 @@ Une carte de flux d'énergie pour Home Assistant, pensée pour les installations
 - **Consommation de la maison** : capteur « charge » de Fronius, ou calculée (solaire + réseau + batterie).
 - **Illustration de nuit** : une lune et des étoiles remplacent le soleil une fois le soleil couché et la production sous 5 W (`night_icon: false` pour la désactiver).
 - **Sens de la batterie d'un coup d'œil** : en charge, le segment suivant de son anneau pulse en vert ; en décharge, le dernier segment allumé devient orange et pulse. Rien ne bouge au repos.
+- **Luminosité ou ensoleillement (`lux_entity`)** : accepte aussi bien un capteur d'éclairement (`lx`) qu'un capteur d'irradiance solaire (`W/m²`, ex. station météo Ecowitt) — l'unité est lue sur le capteur et le libellé s'adapte automatiquement (*Luminosité* / *Ensoleillement*).
 - Lignes facultatives : production du jour, prévision restante Solcast, pic solaire prévu, luminosité (`lx`) ou ensoleillement (`W/m²`).
 - En français ou en anglais, selon la langue de Home Assistant.
 
